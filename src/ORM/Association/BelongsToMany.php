@@ -21,6 +21,7 @@ use Cake\Database\Expression\IdentifierExpression;
 use Cake\Database\Expression\QueryExpression;
 use Cake\Database\ExpressionInterface;
 use Cake\Datasource\EntityInterface;
+use Cake\Datasource\Enum\GuardMode;
 use Cake\ORM\Association;
 use Cake\ORM\Association\Loader\SelectWithPivotLoader;
 use Cake\ORM\Query\SelectQuery;
@@ -808,7 +809,7 @@ class BelongsToMany extends Association
             if ($changedKeys) {
                 $joint->setNew(true);
                 $joint->unset($junction->getPrimaryKey())
-                    ->patch(array_merge($sourceKeys, $targetKeys), ['guard' => false]);
+                    ->patch(array_merge($sourceKeys, $targetKeys), ['guard' => GuardMode::Disabled]);
             }
             $saved = $junction->save($joint, $options);
 

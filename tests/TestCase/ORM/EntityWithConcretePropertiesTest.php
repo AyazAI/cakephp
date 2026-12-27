@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace Cake\Test\TestCase\ORM;
 
 use Cake\Datasource\EntityTrait;
+use Cake\Datasource\Enum\GuardMode;
 use Cake\Datasource\Exception\MissingPropertyException;
 use Cake\ORM\Entity;
 use Cake\TestSuite\TestCase;
@@ -1302,7 +1303,7 @@ class EntityWithConcretePropertiesTest extends TestCase
             protected $foo;
             protected $bar;
         };
-        $options = ['guard' => true];
+        $options = ['guard' => GuardMode::Silent];
         $entity->setPatchable('*', false);
         $entity->setPatchable('foo', true);
         $entity->set('bar', 3, $options);
@@ -1324,7 +1325,7 @@ class EntityWithConcretePropertiesTest extends TestCase
             protected $foo;
             protected $bar;
         };
-        $options = ['guard' => true];
+        $options = ['guard' => GuardMode::Silent];
         $entity->setPatchable('*', false);
         $entity->setPatchable('foo', true);
         $entity->patch(['bar' => 3, 'foo' => 4], $options);

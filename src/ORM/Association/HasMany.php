@@ -21,6 +21,7 @@ use Cake\Database\Expression\FieldInterface;
 use Cake\Database\Expression\QueryExpression;
 use Cake\Database\ExpressionInterface;
 use Cake\Datasource\EntityInterface;
+use Cake\Datasource\Enum\GuardMode;
 use Cake\Datasource\InvalidPropertyInterface;
 use Cake\ORM\Association;
 use Cake\ORM\Association\Loader\SelectLoader;
@@ -218,7 +219,7 @@ class HasMany extends Association
             }
 
             if ($foreignKeyReference !== $entity->extract($foreignKey)) {
-                $entity->patch($foreignKeyReference, ['guard' => false]);
+                $entity->patch($foreignKeyReference, ['guard' => GuardMode::Disabled]);
             }
 
             if ($table->save($entity, $options)) {

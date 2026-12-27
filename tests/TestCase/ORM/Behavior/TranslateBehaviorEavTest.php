@@ -20,6 +20,7 @@ use Cake\Collection\Collection;
 use Cake\Collection\CollectionInterface;
 use Cake\Datasource\ConnectionManager;
 use Cake\Datasource\EntityInterface;
+use Cake\Datasource\Enum\GuardMode;
 use Cake\I18n\I18n;
 use Cake\ORM\Association;
 use Cake\ORM\Behavior\Translate\EavStrategy;
@@ -1288,7 +1289,7 @@ class TranslateBehaviorEavTest extends TestCase
 
         $article = $table->get(1);
         foreach ($translations as $lang => $data) {
-            $article->getOrCreateTranslation($lang)->patch($data, ['guard' => false]);
+            $article->getOrCreateTranslation($lang)->patch($data, ['guard' => GuardMode::Disabled]);
         }
 
         $table->save($article);

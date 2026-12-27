@@ -16,6 +16,8 @@ declare(strict_types=1);
  */
 namespace Cake\Test\TestCase\ORM;
 
+use Cake\Datasource\Enum\GuardMode;
+use Cake\Datasource\Exception\GuardedFieldException;
 use Cake\Datasource\Exception\MissingPropertyException;
 use Cake\ORM\Entity;
 use Cake\TestSuite\TestCase;
@@ -25,6 +27,8 @@ use Mockery;
 use stdClass;
 use TestApp\Model\Entity\Extending;
 use TestApp\Model\Entity\NonExtending;
+use TestApp\Model\Entity\ProtectedArticle;
+use TestApp\Model\Entity\UserWithProps;
 use TestApp\Model\Entity\VirtualUser;
 
 /**
@@ -259,11 +263,11 @@ class EntityTest extends TestCase
 
         $entity
             ->shouldReceive('patch')
-            ->with(['a' => 'b', 'c' => 'd'], ['setter' => true, 'guard' => false, 'asOriginal' => true])
+            ->with(['a' => 'b', 'c' => 'd'], ['setter' => true, 'guard' => GuardMode::Disabled, 'asOriginal' => true])
             ->once();
 
         $entity->shouldReceive('patch')
-            ->with(['foo' => 'bar'], ['setter' => false, 'guard' => false, 'asOriginal' => true])
+            ->with(['foo' => 'bar'], ['setter' => false, 'guard' => GuardMode::Disabled, 'asOriginal' => true])
             ->once();
 
         $entity->__construct(['a' => 'b', 'c' => 'd']);
@@ -280,10 +284,10 @@ class EntityTest extends TestCase
 
         $entity
             ->shouldReceive('patch')
-            ->with(['foo' => 'bar'], ['setter' => true, 'guard' => true, 'asOriginal' => true])
+            ->with(['foo' => 'bar'], ['setter' => true, 'guard' => GuardMode::Silent, 'asOriginal' => true])
             ->once();
 
-        $entity->__construct(['foo' => 'bar'], ['guard' => true]);
+        $entity->__construct(['foo' => 'bar'], ['guard' => GuardMode::Silent]);
     }
 
     /**
@@ -1496,7 +1500,7 @@ class EntityTest extends TestCase
     public function testSetWithPatchable(): void
     {
         $entity = new Entity(['foo' => 1, 'bar' => 2]);
-        $options = ['guard' => true];
+        $options = ['guard' => GuardMode::Silent];
         $entity->setPatchable('*', false);
         $entity->setPatchable('foo', true);
         $entity->set('bar', 3, $options);
@@ -1515,7 +1519,7 @@ class EntityTest extends TestCase
     public function testSetWithPatchableWithArray(): void
     {
         $entity = new Entity(['foo' => 1, 'bar' => 2]);
-        $options = ['guard' => true];
+        $options = ['guard' => GuardMode::Silent];
         $entity->setPatchable('*', false);
         $entity->setPatchable('foo', true);
         $entity->patch(['bar' => 3, 'foo' => 4], $options);
@@ -1546,6 +1550,84 @@ class EntityTest extends TestCase
 
         $entity->set('body', 'Yes');
         $this->assertSame('Yes', $entity->body, 'Single set should bypass guards.');
+    }
+
+    public function testStrictGuardRejectsEntirePatch(): void
+    {
+        $entity = new Entity(['name' => 'Original'], ['markClean' => true]);
+        $entity->setPatchable('*', false);
+        $entity->setPatchable('name', true);
+
+        try {
+            $entity->patch(
+                ['name' => 'Changed', 'role' => 'admin', 'emial' => 'private'],
+                ['guard' => GuardMode::Strict, 'asOriginal' => true],
+            );
+            $this->fail('Expected the guarded fields to be reported.');
+        } catch (GuardedFieldException $exception) {
+            $this->assertSame(
+                'Cannot patch guarded fields `role`, `emial` on entity `Cake\ORM\Entity`.',
+                $exception->getMessage(),
+            );
+        }
+
+        $this->assertSame(['name' => 'Original'], $entity->toArray());
+        $this->assertSame(['name'], $entity->getOriginalFields());
+        $this->assertFalse($entity->isDirty());
+    }
+
+    public function testStrictGuardWithConcreteProperty(): void
+    {
+        $entity = new UserWithProps();
+        $entity->setPatchable('id', false);
+        $entity->patch(['nickname' => 'Sam'], ['guard' => GuardMode::Strict]);
+        $this->assertSame('Sam', $entity->get('nickname'));
+
+        $this->expectException(GuardedFieldException::class);
+        $entity->patch(['id' => 1], ['guard' => GuardMode::Strict]);
+    }
+
+    public function testStrictGuardPreservesEmptyFieldError(): void
+    {
+        $entity = new Entity();
+        $entity->setPatchable('*', false);
+
+        $this->expectException(InvalidArgumentException::class);
+        $entity->patch(['' => 'invalid'], ['guard' => GuardMode::Strict]);
+    }
+
+    public function testGuardModes(): void
+    {
+        $entity = new ProtectedArticle(['id' => 1]);
+        $entity->patch(['id' => 2]);
+        $this->assertSame(1, $entity->get('id'));
+
+        $entity->patch(['id' => 2], ['guard' => GuardMode::Disabled]);
+        $this->assertSame(2, $entity->get('id'));
+
+        $entity->set('id', 3, ['guard' => GuardMode::Silent]);
+        $this->assertSame(2, $entity->get('id'));
+
+        $this->expectException(GuardedFieldException::class);
+        $entity->set('id', 3, ['guard' => GuardMode::Strict]);
+    }
+
+    public function testConstructorStrictGuard(): void
+    {
+        $this->expectException(GuardedFieldException::class);
+        new ProtectedArticle(['id' => 1], [
+            'guard' => GuardMode::Strict,
+            'markClean' => true,
+            'useSetters' => false,
+        ]);
+    }
+
+    public function testBooleanGuardIsRejected(): void
+    {
+        $entity = new ProtectedArticle();
+
+        $this->expectException(InvalidArgumentException::class);
+        $entity->patch(['id' => 1], ['guard' => false]);
     }
 
     /**
