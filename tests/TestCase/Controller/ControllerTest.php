@@ -94,7 +94,7 @@ class ControllerTest extends TestCase
     public function testTableAutoload(): void
     {
         $request = new ServerRequest(['url' => 'controller/posts/index']);
-        $Controller = new Controller($request, 'Articles');
+        $Controller = new Controller($request->withParam('controller', 'Articles'));
 
         $this->assertInstanceOf(
             ArticlesTable::class,
@@ -624,7 +624,8 @@ class ControllerTest extends TestCase
     public function testStartupProcess(): void
     {
         $eventManager = Mockery::spy(EventManager::class);
-        $controller = new Controller(new ServerRequest(), null, $eventManager);
+        $controller = new Controller(new ServerRequest());
+        $controller->setEventManager($eventManager);
         $controller->startupProcess();
 
         $eventManager
@@ -646,7 +647,8 @@ class ControllerTest extends TestCase
     public function testShutdownProcess(): void
     {
         $eventManager = Mockery::spy(EventManager::class);
-        $controller = new Controller(new ServerRequest(), null, $eventManager);
+        $controller = new Controller(new ServerRequest());
+        $controller->setEventManager($eventManager);
         $controller->shutdownProcess();
 
         $eventManager->shouldHaveReceived('dispatch')
@@ -719,7 +721,7 @@ class ControllerTest extends TestCase
             'url' => 'controller_posts/index',
         ]);
 
-        $Controller = new Controller($request, 'Posts');
+        $Controller = new Controller($request->withParam('controller', 'Posts'));
         $results = $Controller->paginate();
 
         $this->assertInstanceOf(PaginatedInterface::class, $results);
@@ -731,7 +733,7 @@ class ControllerTest extends TestCase
 
         $request = new ServerRequest(['url' => 'controller_posts/index?page=2&limit=100']);
 
-        $Controller = new Controller($request, 'Posts');
+        $Controller = new Controller($request->withParam('controller', 'Posts'));
 
         $Controller->paginate();
     }
