@@ -37,7 +37,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testSetOneParamNoSetters(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected int $id;
             protected string $foo;
         };
@@ -66,7 +66,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testPatchPropertiesNoSetters(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected int $id;
             protected string $foo;
             protected int $thing;
@@ -190,7 +190,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testSetOneParamWithSetter(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected ?string $name {
                 set(?string $name) {
                     $this->name = 'Dr. ' . $name;
@@ -206,7 +206,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testPatchWithSetter(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected ?string $name {
                 set(?string $name) {
                     $this->name = 'Dr. ' . $name;
@@ -263,7 +263,7 @@ class EntityWithConcretePropertiesTest extends TestCase
         };
         $this->assertNull($entity->get('is_present'));
 
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected array $virtual = [
                 'bonus',
             ];
@@ -280,7 +280,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetCustomGetters(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $name {
                 get => 'Dr. ' . $this->name;
             }
@@ -294,7 +294,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetCustomGettersAfterSet(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $name {
                 get => 'Dr. ' . $this->name;
             }
@@ -311,7 +311,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetCamelCasedProperties(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $list_id_name {
                 get => 'A name';
             }
@@ -325,7 +325,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testMagicSet(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $name;
         };
         $entity->name = 'Jones';
@@ -339,7 +339,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testMagicSetWithSetter(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected ?string $name {
                 set(?string $name) {
                     $this->name = 'Dr. ' . $name;
@@ -355,7 +355,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testMagicSetWithSetterTitleCase(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected ?string $Name {
                 set(?string $name) {
                     $this->Name = 'Dr. ' . $name;
@@ -371,7 +371,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testMagicGetWithGetter(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $name {
                 get => 'Dr. ' . $this->name;
             }
@@ -385,7 +385,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testMagicGetWithGetterTitleCase(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $Name {
                 get => 'Dr. ' . $this->Name;
             }
@@ -399,7 +399,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testIndirectModificationFailure(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected array $things;
         };
         $entity->things = ['a', 'b'];
@@ -576,7 +576,7 @@ class EntityWithConcretePropertiesTest extends TestCase
 
     public function testExtractNonExistent(): void
     {
-        $entity = new class extends Entity {};
+        $entity = new class () extends Entity {};
         $this->assertSame(['craziness' => null], $entity->extract(['craziness']));
     }
 
@@ -759,7 +759,7 @@ class EntityWithConcretePropertiesTest extends TestCase
         $mock->shouldReceive('clean')->never();
         $mock->__construct();
 
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $id;
         };
 
@@ -820,12 +820,12 @@ class EntityWithConcretePropertiesTest extends TestCase
         };
         $comments = [
             new class (['user_id' => 1, 'body' => 'Comment 1']) extends Entity {
-            protected $user_id;
-            protected $body;
+                protected $user_id;
+                protected $body;
             },
             new class (['user_id' => 1, 'body' => 'Comment 2']) extends Entity {
-            protected $user_id;
-            protected $body;
+                protected $user_id;
+                protected $body;
             },
         ];
         $user->comments = $comments;
@@ -876,7 +876,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testToArrayWithPatchable(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $name {
                 get => 'Mr. ' . $this->name;
             }
@@ -956,7 +956,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testToArrayVirtualProperties(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $name {
                 get => 'Jose';
             }
@@ -982,7 +982,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetVisible(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $foo;
             protected $bar;
         };
@@ -1109,13 +1109,13 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testHasErrors(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $nested;
         };
         $hasErrors = $entity->hasErrors();
         $this->assertFalse($hasErrors);
 
-        $nestedEntity = new class extends Entity {
+        $nestedEntity = new class () extends Entity {
             protected $description;
         };
         $entity->patch(['nested' => $nestedEntity]);
@@ -1550,7 +1550,7 @@ class EntityWithConcretePropertiesTest extends TestCase
         $return = $entity->isOriginalField('foo');
         $this->assertTrue($return);
 
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $foo;
         };
         $entity->set('foo', null);
@@ -1575,7 +1575,7 @@ class EntityWithConcretePropertiesTest extends TestCase
         $return = $entity->getOriginalFields();
         $this->assertEquals(['foo', 'bar'], $return);
 
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $foo;
             protected $bar;
             protected $baz;
@@ -1592,7 +1592,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testSetOriginalFieldInSetDirty(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $foo;
         };
         $entity->set('foo', 'bar');
@@ -1611,7 +1611,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testSetOriginalFieldInClean(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $foo;
         };
         $entity->set('foo', 'bar');
@@ -1631,10 +1631,10 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetErrorsRecursionError(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $child;
         };
-        $secondEntity = new class extends Entity {
+        $secondEntity = new class () extends Entity {
             protected $parent;
         };
 
@@ -1653,10 +1653,10 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testHasErrorsRecursionError(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected $child;
         };
-        $secondEntity = new class extends Entity {
+        $secondEntity = new class () extends Entity {
             protected $parent;
         };
 
@@ -1693,7 +1693,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetReflectionProperty(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected int $id;
             protected string $title;
         };
@@ -1714,7 +1714,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testSetRawValueBypassesHooks(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $title {
                 set(string $value) {
                     $this->title = strtolower($value);
@@ -1738,7 +1738,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetRawValueBypassesGetHooks(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $title {
                 get => strtoupper($this->title);
             }
@@ -1808,7 +1808,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testIsModifiedUsesRawValues(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $title {
                 get => strtoupper($this->title);
             }
@@ -1831,7 +1831,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testCombinedHooks(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $email {
                 get => $this->email;
                 set(string $value) {
@@ -1870,7 +1870,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testClearReflectionCache(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $title;
         };
 
@@ -1890,7 +1890,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testRawValueWithDynamicFields(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected int $id;
         };
 
@@ -1908,7 +1908,7 @@ class EntityWithConcretePropertiesTest extends TestCase
      */
     public function testGetOriginalValuesBypassesGetHooks(): void
     {
-        $entity = new class extends Entity {
+        $entity = new class () extends Entity {
             protected string $title {
                 get => strtoupper($this->title);
             }

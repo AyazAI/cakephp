@@ -1412,7 +1412,7 @@ class RulesCheckerIntegrationTest extends TestCase
      */
     public function testIsLinkedToInferFieldFromAssociationNameWithNoRepositoryAvailable(): void
     {
-        $Comments = new class extends Table {
+        $Comments = new class () extends Table {
             public function initialize(array $config): void
             {
                 $this->setAlias('Comments');
@@ -1452,7 +1452,7 @@ class RulesCheckerIntegrationTest extends TestCase
      */
     public function testIsNotLinkedToInferFieldFromAssociationNameWithNoRepositoryAvailable(): void
     {
-        $Articles = new class extends Table {
+        $Articles = new class () extends Table {
             public function initialize(array $config): void
             {
                 $this->setAlias('Articles');
