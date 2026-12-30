@@ -292,6 +292,10 @@ class Marshaller
             return $data;
         }
 
+        // Keep the input stable for callbacks regardless of property declaration order.
+        $normalized = $data;
+        $newRecord = $entity->isNew();
+
         // Bulk marshalling has already used the primary key to match records.
         $primaryKey = (array)$this->table->getPrimaryKey();
         foreach ($normalizers as $field => $attributes) {
@@ -305,13 +309,14 @@ class Marshaller
                 continue;
             }
 
+            $context = compact('data', 'field', 'newRecord');
             foreach ($attributes as $attribute) {
-                $value = $attribute->newInstance()->normalize($value);
+                $value = $attribute->newInstance()->normalize($value, $context);
             }
-            $data[$field] = $value;
+            $normalized[$field] = $value;
         }
 
-        return $data;
+        return $normalized;
     }
 
     /**
